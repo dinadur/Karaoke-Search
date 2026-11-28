@@ -308,10 +308,6 @@
                         <i data-lucide="list-music" aria-hidden="true"></i>
                         <span>Import setlist</span>
                     </button>
-                    <button id="nightPopoutStageButton" class="command" type="button">
-                        <i data-lucide="tv" aria-hidden="true"></i>
-                        <span>Pop out TV stage</span>
-                    </button>
                     <button id="nightResetButton" class="command subtle-command" type="button">
                         <i data-lucide="trash-2" aria-hidden="true"></i>
                         <span>Reset night</span>
@@ -425,6 +421,10 @@
                         <i data-lucide="mic" aria-hidden="true"></i>
                         <h3>Stage is open</h3>
                         <p>Add a singer and pick a song above (or import your setlist) to pull up the best YouTube karaoke version.</p>
+                        <button class="command" type="button" data-popout-stage>
+                            <i data-lucide="tv" aria-hidden="true"></i>
+                            <span>Pop out TV stage</span>
+                        </button>
                     </div>
 
                     <div id="nightStageActive" class="night-stage-active" hidden>
@@ -439,25 +439,32 @@
                                 <p id="nightCurrentArtist" class="night-stage-artist"></p>
                                 <p id="nightCurrentMeta" class="night-stage-meta" hidden></p>
                             </div>
-                            <div class="night-transport">
-                                <button id="nightPlayToggleButton" class="command" type="button">
-                                    <i data-lucide="play-circle" aria-hidden="true"></i>
-                                    <span>Play on stage</span>
-                                </button>
-                                <button id="nightNextSingerButton" class="command night-primary-action" type="button">
-                                    <i data-lucide="skip-forward" aria-hidden="true"></i>
-                                    <span>Done · Next singer</span>
-                                </button>
-                                <button id="nightSkipSingerButton" class="command subtle-command" type="button">
-                                    <span>Push back</span>
-                                </button>
+                            <div class="night-stage-controls">
+                                <div class="night-transport">
+                                    <button id="nightPlayToggleButton" class="command" type="button">
+                                        <i data-lucide="play-circle" aria-hidden="true"></i>
+                                        <span>Play on stage</span>
+                                    </button>
+                                    <button id="nightNextSingerButton" class="command night-primary-action" type="button">
+                                        <i data-lucide="skip-forward" aria-hidden="true"></i>
+                                        <span>Done · Next singer</span>
+                                    </button>
+                                    <button id="nightSkipSingerButton" class="command subtle-command" type="button">
+                                        <span>Push back</span>
+                                    </button>
+                                </div>
+                                <div class="night-tv-bar">
+                                    <button id="nightPopoutStageButton" class="command subtle-command" type="button" data-popout-stage>
+                                        <i data-lucide="tv" aria-hidden="true"></i>
+                                        <span>Pop out TV stage</span>
+                                    </button>
+                                    <label id="nightTvOnlyLabel" class="night-tv-only-toggle" hidden>
+                                        <input id="nightTvOnlyAudio" type="checkbox">
+                                        <span>Play video on TV Stage only (keep host laptop quiet)</span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
-
-                        <label id="nightTvOnlyLabel" class="night-tv-only-toggle" hidden>
-                            <input id="nightTvOnlyAudio" type="checkbox">
-                            <span>Play video on TV Stage only (keep host laptop quiet)</span>
-                        </label>
 
                         <div id="nightVideoWrap" class="night-video-wrap">
                             <iframe

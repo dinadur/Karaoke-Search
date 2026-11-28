@@ -3802,10 +3802,23 @@ body.karaoke-night-active .mobile-setlist-button {
     font-size: 13px;
 }
 
+.night-stage-controls {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+}
+
 .night-transport {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+}
+
+.night-tv-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
 }
 
 .night-primary-action {
