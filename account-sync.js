@@ -37,6 +37,7 @@ let accountBound = false;
 let accountGsiPromise = null;
 let accountGsiRenderedClientId = "";
 let accountSessionChecked = false;
+let accountSessionGen = 0;
 
 function accountEl(id) {
     return document.getElementById(id);
@@ -524,6 +525,7 @@ async function syncAccountNow({ allowConflictRetry = true } = {}) {
 }
 
 async function fetchAccountSession({ mergeRemote = true } = {}) {
+    const sessionGen = accountSessionGen;
     try {
         const meta = readAccountMeta();
         if (meta.pendingLogout) {
@@ -533,6 +535,7 @@ async function fetchAccountSession({ mergeRemote = true } = {}) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action: "logout" }),
             });
+            if (sessionGen !== accountSessionGen) return;
             if (!logoutRes.ok) {
                 accountState.signedIn = false;
                 accountState.user = null;
@@ -549,8 +552,9 @@ async function fetchAccountSession({ mergeRemote = true } = {}) {
             cache: "no-store",
             credentials: "same-origin",
         });
-        if (!res.ok) return;
+        if (!res.ok || sessionGen !== accountSessionGen) return;
         const data = await res.json();
+        if (sessionGen !== accountSessionGen) return;
         accountSessionChecked = true;
         accountState.configured = Boolean(data.configured);
         accountState.googleConfigured = Boolean(data.googleConfigured ?? data.configured);
@@ -615,6 +619,7 @@ async function handleGoogleCredentialResponse(response) {
             meta.pendingLogout = false;
             writeAccountMeta(meta);
         }
+        accountSessionGen += 1;
         accountSessionChecked = true;
         accountState.signedIn = true;
         accountState.user = data.user;
@@ -658,7 +663,9 @@ function loadGoogleIdentityScript() {
 async function ensureGoogleSignInButton() {
     const holder = accountEl("googleSignInButton");
     if (!holder || accountState.signedIn || !accountState.configured || !accountState.googleClientId) return;
-    if (accountGsiRenderedClientId === accountState.googleClientId && holder.childElementCount > 0) return;
+    const isDark = document.documentElement.dataset.theme === "dark";
+    const renderKey = `${accountState.googleClientId}:${isDark ? "dark" : "light"}`;
+    if (accountGsiRenderedClientId === renderKey && holder.childElementCount > 0) return;
 
     holder.textContent = "Loading Google Sign-In…";
     try {
@@ -670,19 +677,20 @@ async function ensureGoogleSignInButton() {
             callback: handleGoogleCredentialResponse,
         });
         window.google.accounts.id.renderButton(holder, {
-            theme: document.documentElement.dataset.theme === "dark" ? "filled_black" : "outline",
+            theme: isDark ? "filled_black" : "outline",
             size: "large",
             text: "continue_with",
             shape: "pill",
             width: 280,
         });
-        accountGsiRenderedClientId = accountState.googleClientId;
+        accountGsiRenderedClientId = renderKey;
     } catch {
         holder.textContent = "Google Sign-In is unavailable offline.";
     }
 }
 
 async function signOutAccount() {
+    accountSessionGen += 1;
     if (accountSyncTimer) {
         window.clearTimeout(accountSyncTimer);
         accountSyncTimer = 0;
@@ -713,6 +721,9 @@ async function signOutAccount() {
         : "Signed out locally — server sign-out will finish when back online.";
     accountGsiRenderedClientId = "";
     renderAccountUi();
+    if (accountEl("accountDialog")?.open && accountState.configured) {
+        ensureGoogleSignInButton();
+    }
     showSnackbar(
         serverSignedOut
             ? "Signed out — local saved songs kept on this device"
@@ -722,6 +733,7 @@ async function signOutAccount() {
 
 async function deleteCloudAccountCopy() {
     if (!accountState.signedIn || accountDeleteInflight) return;
+    accountSessionGen += 1;
     accountDeleteInflight = true;
     accountSyncQueued = false;
     if (accountSyncTimer) {
@@ -756,6 +768,9 @@ async function deleteCloudAccountCopy() {
         accountState.statusText = "Cloud copy deleted and signed out. Your local copy is still on this device.";
         accountGsiRenderedClientId = "";
         renderAccountUi();
+        if (accountEl("accountDialog")?.open && accountState.configured) {
+            ensureGoogleSignInButton();
+        }
         showSnackbar("Deleted cloud backup and signed out");
     } catch {
         accountState.error = "Couldn’t delete cloud data — check your connection and try again.";

@@ -1579,7 +1579,9 @@ function bindKaraokeNight() {
     nightEl("hostNightFromSetlistButton")?.addEventListener("click", openKaraokeNight);
     nightEl("nightBackButton")?.addEventListener("click", closeKaraokeNight);
     nightEl("nightImportSetlistButton")?.addEventListener("click", importSetlistToNight);
-    nightEl("nightPopoutStageButton")?.addEventListener("click", openTvStageWindow);
+    document.querySelectorAll("[data-popout-stage]").forEach((btn) => {
+        btn.addEventListener("click", openTvStageWindow);
+    });
     nightEl("nightResetButton")?.addEventListener("click", resetKaraokeNight);
 
     const videoFrame = nightEl("nightVideoFrame");

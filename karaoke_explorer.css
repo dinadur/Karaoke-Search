@@ -3802,10 +3802,23 @@ body.karaoke-night-active .mobile-setlist-button {
     font-size: 13px;
 }
 
+.night-stage-controls {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+}
+
 .night-transport {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+}
+
+.night-tv-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
 }
 
 .night-primary-action {
@@ -4558,6 +4571,17 @@ body.guest-room-connected .mini-add {
     align-items: center;
     color: var(--muted);
     font-size: 13px;
+}
+
+/* Match Google's light iframe document color-scheme so dark-mode pages keep
+   the iframe canvas transparent instead of painting a white box around the pill. */
+.google-signin-holder iframe {
+    color-scheme: light;
+    background: transparent;
+}
+
+#accountDialog a {
+    color: var(--brand);
 }
 
 .account-profile-card {
